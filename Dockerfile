@@ -10,7 +10,7 @@ FROM debian:trixie-slim
 LABEL org.opencontainers.image.title="Hedgewars dedicated server" \
       org.opencontainers.image.source="https://github.com/danpowell88/hedgewars-server"
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends libgmp10 libffi8 libnuma1 && \
+    apt-get install -y --no-install-recommends libgmp10 libffi8 libnuma1 netbase && \
     rm -rf /var/lib/apt/lists/* && \
     useradd -r -u 10001 -s /usr/sbin/nologin hedgewars
 COPY --from=build /hedgewars-server /usr/local/bin/hedgewars-server
