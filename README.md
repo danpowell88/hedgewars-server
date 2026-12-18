@@ -19,3 +19,7 @@ docker run -d --name hedgewars -p 46631:46631/tcp \
 | `PORT` | `46631` | TCP port the lobby listens on |
 
 There are no accounts: without the official server's database, any nickname is accepted.
+
+## Watchdog
+
+`hedgewars-server` resolves every client address. If that lookup fails (for example a brief DNS outage), the exception can stop its accept loop while the port stays open, so clients connect but never get a greeting. The entrypoint checks for the greeting on localhost every `WATCHDOG_INTERVAL` seconds (default 300) and exits after `WATCHDOG_FAILS` failed checks in a row (default 2), so Docker's restart policy brings the server back.
