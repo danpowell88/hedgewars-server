@@ -7,13 +7,14 @@ set -u
 /usr/local/bin/hedgewars-server --port="$PORT" --dedicated=True &
 pid=$!
 trap 'kill -TERM "$pid" 2>/dev/null; wait "$pid"; exit 0' TERM INT
+# Any greeting proves the accept loop is alive: "CONNECTED", or "BYE" when the server's per-IP reconnect
+# throttle (it counts bare connects too) turns the probe away.
 probe() {
-  timeout 10 bash -c 'exec 3<>/dev/tcp/127.0.0.1/'"$PORT"' && head -c 9 <&3' 2>/dev/null | grep -q CONNECTED
+  timeout 10 bash -c 'exec 3<>/dev/tcp/127.0.0.1/'"$PORT"' && head -c 3 <&3' 2>/dev/null | grep -qE '^(CON|BYE)'
 }
 fails=0
 while kill -0 "$pid" 2>/dev/null; do
   sleep "${WATCHDOG_INTERVAL:-300}" & wait $!
-  # one retry: the server rate-limits reconnects per IP (about 3 per 30 s), so keep probes sparse
   if probe || { sleep 10; probe; }; then
     fails=0
   else
